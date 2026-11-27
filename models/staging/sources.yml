@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: silver
+    database: bank_transaction_analytics
+    schema: silver
+
+    tables:
+      - name: transactions_cleaned
+        description: "Validated and standardized banking transactions"

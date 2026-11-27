@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: stg_transactions
+    description: "Staging view for cleaned banking transactions"
+
+    columns:
+
+      - name: transaction_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: customer_id
+        data_tests:
+          - not_null
+
+      - name: transaction_date
+        data_tests:
+          - not_null
+
+      - name: transaction_amount
+        data_tests:
+          - not_null
+
+      - name: transaction_fee
+        data_tests:
+          - not_null
+
+      - name: net_transaction_value
+        data_tests:
+          - not_null
+
+      - name: transaction_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['SUCCESS', 'FAILED', 'PENDING']
+
+      - name: channel
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ATM', 'ONLINE', 'MOBILE', 'BRANCH']

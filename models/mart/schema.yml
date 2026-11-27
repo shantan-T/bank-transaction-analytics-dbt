@@ -1,0 +1,94 @@
+version: 2
+
+models:
+
+  - name: dbt_dim_customer
+    description: "Customer dimension"
+
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dbt_dim_channel
+    description: "Banking channel dimension"
+
+    columns:
+      - name: channel
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dbt_dim_date
+    description: "Transaction date dimension"
+
+    columns:
+      - name: transaction_date
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dbt_fact_transactions
+    description: "Banking transaction fact table"
+
+    columns:
+
+      - name: transaction_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dbt_dim_customer')
+                field: customer_id
+
+      - name: channel
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dbt_dim_channel')
+                field: channel
+
+      - name: transaction_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dbt_dim_date')
+                field: transaction_date
+
+      - name: transaction_amount
+        data_tests:
+          - not_null
+
+      - name: transaction_fee
+        data_tests:
+          - not_null
+
+      - name: net_transaction_value
+        data_tests:
+          - not_null
+
+  - name: dbt_gold_transaction_summary
+    description: "Transaction type-wise banking KPIs"
+
+    columns:
+      - name: transaction_type
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dbt_gold_channel_summary
+    description: "Channel-wise banking KPIs"
+
+    columns:
+      - name: channel
+        data_tests:
+          - unique
+          - not_null
