@@ -1,11 +1,27 @@
--- Create customer dimension with latest customer details
+-- Select latest customer information
 
 {{ config(
     materialized='table',
     schema='gold'
 ) }}
 
-WITH ranked_customers AS (
+WITH customer_source AS (
+
+    {% if var('initial_snapshot', false) %}
+
+        SELECT *
+        FROM {{ source('silver', 'transactions_cleaned') }}
+        VERSION AS OF 16
+
+    {% else %}
+
+        SELECT *
+        FROM {{ ref('stg_transactions') }}
+
+    {% endif %}
+),
+
+ranked_customers AS (
 
     SELECT
         customer_id,
@@ -17,12 +33,12 @@ WITH ranked_customers AS (
 
         ROW_NUMBER() OVER (
             PARTITION BY customer_id
-            ORDER BY transaction_date DESC,
+            ORDER BY batch_id DESC,
+                     transaction_date DESC,
                      transaction_id DESC
-        ) AS row_num
+        ) AS rn
 
-    FROM {{ ref('stg_transactions') }}
-
+    FROM customer_source
 )
 
 SELECT
@@ -35,4 +51,4 @@ SELECT
 
 FROM ranked_customers
 
-WHERE row_num = 1
+WHERE rn = 1
