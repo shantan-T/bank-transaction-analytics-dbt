@@ -1,7 +1,5 @@
 {% snapshot customers_snapshot %}
 
--- Track customer city changes using SCD Type 2
-
 {{
     config(
         target_schema='snapshot',

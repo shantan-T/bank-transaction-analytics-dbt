@@ -7,4 +7,10 @@ sources:
 
     tables:
       - name: transactions_cleaned
-        description: "Validated and standardized banking transactions"
+
+  - name: snapshot_demo_source
+    database: bank_transaction_analytics
+    schema: snapshot
+
+    tables:
+      - name: customer_snapshot_test_source
