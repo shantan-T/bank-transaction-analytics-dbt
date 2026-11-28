@@ -5,23 +5,7 @@
     schema='gold'
 ) }}
 
-WITH customer_source AS (
-
-    {% if var('initial_snapshot', false) %}
-
-        SELECT *
-        FROM {{ source('silver', 'transactions_cleaned') }}
-        VERSION AS OF 16
-
-    {% else %}
-
-        SELECT *
-        FROM {{ ref('stg_transactions') }}
-
-    {% endif %}
-),
-
-ranked_customers AS (
+WITH ranked_customers AS (
 
     SELECT
         customer_id,
@@ -33,12 +17,14 @@ ranked_customers AS (
 
         ROW_NUMBER() OVER (
             PARTITION BY customer_id
-            ORDER BY batch_id DESC,
-                     transaction_date DESC,
-                     transaction_id DESC
+            ORDER BY
+                batch_id DESC,
+                transaction_date DESC,
+                transaction_id DESC
         ) AS rn
 
-    FROM customer_source
+    FROM {{ ref('stg_transactions') }}
+
 )
 
 SELECT
