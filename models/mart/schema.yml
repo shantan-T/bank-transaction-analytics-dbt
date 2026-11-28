@@ -3,43 +3,75 @@ version: 2
 models:
 
   - name: dbt_dim_customer
-    description: "Customer dimension"
+    description: "Customer dimension containing the latest customer information for banking analytics and SCD Type 2 tracking."
 
     columns:
       - name: customer_id
+        description: "Unique identifier for each customer."
         data_tests:
           - unique
           - not_null
 
+      - name: customer_name
+        description: "Full name of the customer."
+
+      - name: city
+        description: "Current customer city used for historical change tracking."
+
+      - name: state
+        description: "State associated with the customer."
+
+      - name: email
+        description: "Customer email address containing sensitive personal information."
+
+      - name: phone
+        description: "Customer phone number containing sensitive personal information."
+
   - name: dbt_dim_channel
-    description: "Banking channel dimension"
+    description: "Banking channel dimension used to analyze transactions across ATM, ONLINE, MOBILE and BRANCH channels."
 
     columns:
       - name: channel
+        description: "Unique banking transaction channel."
         data_tests:
           - unique
           - not_null
 
   - name: dbt_dim_date
-    description: "Transaction date dimension"
+    description: "Date dimension supporting time-based banking transaction analysis."
 
     columns:
       - name: transaction_date
+        description: "Unique transaction date."
         data_tests:
           - unique
           - not_null
 
+      - name: year
+        description: "Calendar year of the transaction."
+
+      - name: month
+        description: "Calendar month of the transaction."
+
+      - name: day
+        description: "Day of the month."
+
+      - name: quarter
+        description: "Calendar quarter of the transaction."
+
   - name: dbt_fact_transactions
-    description: "Banking transaction fact table"
+    description: "Incremental banking transaction fact table supporting transaction-level financial analysis and reporting."
 
     columns:
 
       - name: transaction_id
+        description: "Unique transaction identifier used for incremental MERGE processing."
         data_tests:
           - unique
           - not_null
 
       - name: customer_id
+        description: "Customer identifier linked to the customer dimension."
         data_tests:
           - not_null
           - relationships:
@@ -48,6 +80,7 @@ models:
                 field: customer_id
 
       - name: channel
+        description: "Transaction channel linked to the banking channel dimension."
         data_tests:
           - not_null
           - relationships:
@@ -56,6 +89,7 @@ models:
                 field: channel
 
       - name: transaction_date
+        description: "Transaction date linked to the date dimension."
         data_tests:
           - not_null
           - relationships:
@@ -63,32 +97,79 @@ models:
                 to: ref('dbt_dim_date')
                 field: transaction_date
 
+      - name: account_id
+        description: "Identifier of the associated bank account."
+
+      - name: transaction_type
+        description: "Type of banking transaction such as CREDIT, DEBIT or TRANSFER."
+
+      - name: city
+        description: "Customer city associated with the transaction."
+
       - name: transaction_amount
+        description: "Original financial transaction amount."
         data_tests:
           - not_null
 
       - name: transaction_fee
+        description: "Fee charged for processing the transaction."
         data_tests:
           - not_null
 
       - name: net_transaction_value
+        description: "Transaction amount minus transaction fee."
         data_tests:
           - not_null
 
   - name: dbt_gold_transaction_summary
-    description: "Transaction type-wise banking KPIs"
+    description: "Aggregated banking KPIs by transaction type for financial performance analysis."
 
     columns:
       - name: transaction_type
+        description: "Unique transaction type used for KPI aggregation."
         data_tests:
           - unique
           - not_null
 
+      - name: total_transactions
+        description: "Total number of transactions by transaction type."
+
+      - name: total_amount
+        description: "Total transaction amount."
+
+      - name: total_fee
+        description: "Total transaction fees."
+
+      - name: total_net_value
+        description: "Total net transaction value after deducting fees."
+
+      - name: failed_transactions
+        description: "Number of transactions with FAILED status."
+
   - name: dbt_gold_channel_summary
-    description: "Channel-wise banking KPIs"
+    description: "Aggregated banking KPIs by channel to evaluate transaction volume, financial performance and failure rates."
 
     columns:
       - name: channel
+        description: "Unique banking channel used for KPI aggregation."
         data_tests:
           - unique
           - not_null
+
+      - name: total_transactions
+        description: "Total number of transactions processed through the channel."
+
+      - name: total_amount
+        description: "Total transaction amount by channel."
+
+      - name: total_fee
+        description: "Total transaction fees by channel."
+
+      - name: total_net_value
+        description: "Total net transaction value by channel."
+
+      - name: failed_transactions
+        description: "Number of failed transactions by channel."
+
+      - name: failure_rate_pct
+        description: "Percentage of failed transactions within the banking channel."
