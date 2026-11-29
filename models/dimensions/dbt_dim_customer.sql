@@ -1,5 +1,3 @@
--- Select the latest customer information
-
 {{ config(materialized='table', schema='gold') }}
 
 WITH ranked_customers AS (
@@ -12,9 +10,10 @@ WITH ranked_customers AS (
         phone,
         ROW_NUMBER() OVER (
             PARTITION BY customer_id
-            ORDER BY batch_id DESC,
-                     transaction_date DESC,
-                     transaction_id DESC
+            ORDER BY
+                batch_id DESC,
+                transaction_date DESC,
+                transaction_id DESC
         ) AS rn
     FROM {{ ref('stg_transactions') }}
 )

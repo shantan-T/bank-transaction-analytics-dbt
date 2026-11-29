@@ -16,7 +16,6 @@ SELECT
     state,
     email,
     phone
-
 FROM {{ ref('dbt_dim_customer') }}
 
 {% endsnapshot %}
