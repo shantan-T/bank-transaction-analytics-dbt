@@ -29,7 +29,52 @@ validate, transform and analyze bank transactions.
 | Databricks Workflows | Pipeline orchestration |
 | GitHub | Version control |
 
-## 4. Project Architecture
+## 4.1 Project Architecture
+###  Mermaid architecture diagram
+The project follows the Medallion Architecture using Databricks, PySpark, Delta Lake and dbt.
+
+```mermaid
+flowchart TD
+    A[Initial CSV - 100 Records] --> C[Unity Catalog Volume]
+    B[Incremental CSV - 50 Records] --> C
+    C --> D[Bronze Layer - Ingestion and Audit Metadata]
+    D --> E[Data Quality and Validation]
+    E --> F[Rejected Records]
+    E --> G[Silver Layer - Cleaning and Standardization]
+    G --> H[Delta MERGE - Updates and Inserts]
+    H --> I[dbt Staging]
+    I --> J[Gold Dimensions - Customer, Channel, Date]
+    I --> K[Gold Fact Transactions]
+    I --> L[Gold KPIs - Amount, Fees and Failures]
+    J --> M[Customer Snapshot - SCD Type 2]
+    N[Databricks Jobs - Workflow Automation] -.-> D
+    N -.-> G
+    N -.-> I
+    N -.-> M
+
+    classDef bronze fill:#f5dfc5,stroke:#b77936,color:#633c18
+    classDef silver fill:#e5e7eb,stroke:#9ca3af,color:#374151
+    classDef gold fill:#fef0b5,stroke:#d4a72c,color:#715510
+
+    class D bronze
+    class G,H silver
+    class J,K,L gold
+```
+
+### Architecture Highlights
+- Initial and incremental CSV ingestion.
+- Bronze Delta tables with audit metadata.
+- Data validation and rejected record handling.
+- Silver data cleansing and standardization.
+- Incremental processing using Delta MERGE.
+- dbt staging, dimensions, fact and KPI models.
+- Customer historical tracking using SCD Type 2.
+- dbt tests, documentation and lineage.
+- Databricks workflow automation.
+- Unity Catalog governance and PII identification.
+
+
+## 4.2 End-to-End Data Flow
 
     Initial and Incremental CSV Files
                     |
