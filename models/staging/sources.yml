@@ -2,9 +2,44 @@ version: 2
 
 sources:
   - name: silver
+    description: "Validated and cleaned banking transaction data from the Silver layer."
     database: bank_transaction_analytics
     schema: silver
 
     tables:
       - name: transactions_cleaned
-        description: "Validated and standardized banking transactions"
+        description: "Cleaned banking transactions containing initial and incremental records."
+
+        columns:
+          - name: transaction_id
+            description: "Unique identifier for each banking transaction."
+
+          - name: customer_id
+            description: "Unique identifier of the customer."
+
+          - name: transaction_date
+            description: "Date of the banking transaction."
+
+          - name: transaction_amount
+            description: "Original transaction amount."
+
+          - name: transaction_fee
+            description: "Fee charged for the transaction."
+
+          - name: net_transaction_value
+            description: "Transaction amount minus transaction fee."
+
+          - name: city
+            description: "Customer city used for historical change tracking."
+
+          - name: batch_id
+            description: "Identifier of the latest processed data batch."
+
+  - name: snapshot_demo_source
+    description: "Separate customer source for demonstrating SCD Type 2."
+    database: bank_transaction_analytics
+    schema: snapshot
+
+    tables:
+      - name: customer_snapshot_test_source
+        description: "Customer data used for isolated snapshot testing."

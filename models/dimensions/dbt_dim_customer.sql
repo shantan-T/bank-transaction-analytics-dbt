@@ -1,12 +1,6 @@
--- Create customer dimension with latest customer details
-
-{{ config(
-    materialized='table',
-    schema='gold'
-) }}
+{{ config(materialized='table', schema='gold') }}
 
 WITH ranked_customers AS (
-
     SELECT
         customer_id,
         customer_name,
@@ -14,15 +8,14 @@ WITH ranked_customers AS (
         state,
         email,
         phone,
-
         ROW_NUMBER() OVER (
             PARTITION BY customer_id
-            ORDER BY transaction_date DESC,
-                     transaction_id DESC
-        ) AS row_num
-
+            ORDER BY
+                batch_id DESC,
+                transaction_date DESC,
+                transaction_id DESC
+        ) AS rn
     FROM {{ ref('stg_transactions') }}
-
 )
 
 SELECT
@@ -32,7 +25,5 @@ SELECT
     state,
     email,
     phone
-
 FROM ranked_customers
-
-WHERE row_num = 1
+WHERE rn = 1

@@ -2,36 +2,43 @@ version: 2
 
 models:
   - name: stg_transactions
-    description: "Staging view for cleaned banking transactions"
+    description: "Staging view that provides cleaned banking transactions for Gold models and business analytics."
 
     columns:
 
       - name: transaction_id
+        description: "Unique identifier for each banking transaction."
         data_tests:
           - unique
           - not_null
 
       - name: customer_id
+        description: "Unique identifier of the customer associated with the transaction."
         data_tests:
           - not_null
 
       - name: transaction_date
+        description: "Date on which the banking transaction occurred."
         data_tests:
           - not_null
 
       - name: transaction_amount
+        description: "Original amount of the banking transaction."
         data_tests:
           - not_null
 
       - name: transaction_fee
+        description: "Service fee charged for the transaction."
         data_tests:
           - not_null
 
       - name: net_transaction_value
+        description: "Net transaction value calculated by subtracting the transaction fee from the transaction amount."
         data_tests:
           - not_null
 
       - name: transaction_status
+        description: "Current processing status of the banking transaction."
         data_tests:
           - not_null
           - accepted_values:
@@ -39,6 +46,7 @@ models:
                 values: ['SUCCESS', 'FAILED', 'PENDING']
 
       - name: channel
+        description: "Banking channel through which the transaction was performed."
         data_tests:
           - not_null
           - accepted_values:

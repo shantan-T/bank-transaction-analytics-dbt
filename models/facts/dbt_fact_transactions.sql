@@ -1,4 +1,4 @@
--- Create banking transaction fact table
+-- Perform incremental MERGE for banking transactions
 
 {{ config(
     materialized='incremental',
@@ -20,3 +20,9 @@ SELECT
     net_transaction_value
 
 FROM {{ ref('stg_transactions') }}
+
+{% if is_incremental() %}
+
+WHERE batch_id = 'BATCH_002'
+
+{% endif %}
